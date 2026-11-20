@@ -36,7 +36,7 @@ class ZQuery
 | `node_type` | `string\|array` | `''` | 节点类型 |
 | `catalog_id` | `int` | `null` | 栏目ID |
 | `catalog_id__in` | `int[]` | `null` | 多个栏目ID |
-| `posts_per_page` | `int` | `12` | 每页数量（最大100） |
+| `nodes_per_page` | `int` | `12` | 每页数量（最大100） |
 | `paged` | `int` | `1` | 当前页码 |
 | `orderby` | `string` | `'date'` | 排序字段 |
 | `order` | `string` | `'DESC'` | 排序方向 |
@@ -52,13 +52,15 @@ class ZQuery
 | `fields` | `string` | `'all'` | 返回字段 |
 | `no_found_rows` | `bool` | `false` | 不统计总数 |
 
+> `posts_per_page` 是旧参数名，仍然兼容（等同于 `nodes_per_page`）；新代码请统一使用 `nodes_per_page`。
+
 **示例：**
 
 ```php
 $query = new ZQuery([
     'node_type'      => 'article',
     'catalog_id'     => 5,
-    'posts_per_page' => 10,
+    'nodes_per_page' => 10,
     'paged'          => 2,
     'orderby'        => 'date',
     'order'          => 'DESC',
@@ -301,7 +303,7 @@ use app\ZQuery;
 // 查询最新的5篇文章
 $query = new ZQuery([
     'node_type'      => 'article',
-    'posts_per_page' => 5,
+    'nodes_per_page' => 5,
     'paged'          => 1,
 ]);
 

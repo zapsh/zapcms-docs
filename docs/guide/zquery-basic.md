@@ -11,7 +11,7 @@ use app\ZQuery;
 // 查询最新的10篇文章
 $query = new ZQuery([
     'node_type'      => 'article',
-    'posts_per_page' => 10,
+    'nodes_per_page' => 10,
     'paged'          => 1,
 ]);
 
@@ -55,10 +55,12 @@ new ZQuery(['catalog_id__in' => [1, 2, 3]]);
 
 ```php
 new ZQuery([
-    'posts_per_page' => 12,  // 每页数量（默认12，最大100）
-    'paged'           => 1,  // 页码（默认1）
+    'nodes_per_page' => 12,  // 每页数量（默认12，最大100）
+    'paged'          => 1,   // 页码（默认1）
 ]);
 ```
+
+> `posts_per_page` 是旧参数名，仍然兼容（等同于 `nodes_per_page`）；新代码请统一使用 `nodes_per_page`。
 
 ### 排序
 

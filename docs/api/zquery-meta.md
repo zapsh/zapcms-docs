@@ -31,7 +31,7 @@ REST API 接口，将 ZQuery 功能暴露为 JSON API。
 | `node_type` | `string\|array` | — | 节点类型 (`article\|product\|page\|faq`) |
 | `catalog_id` | `int` | — | 栏目ID |
 | `catalog_id__in` | `int[]` | — | 多个栏目ID |
-| `posts_per_page` | `int` | `12` | 每页条数（最大100） |
+| `nodes_per_page` | `int` | `12` | 每页条数（最大100） |
 | `paged` | `int` | `1` | 页码 |
 | `orderby` | `string` | — | 排序字段 (`date\|title\|hits\|sort_order\|rand`) |
 | `order` | `string` | `DESC` | 排序方向 (`ASC\|DESC`) |
@@ -147,7 +147,7 @@ curl -X POST http://localhost/api/zquery \
   -H "Content-Type: application/json" \
   -d '{
     "node_type": "article",
-    "posts_per_page": 10,
+    "nodes_per_page": 10,
     "paged": 1,
     "orderby": "date",
     "order": "DESC"
@@ -157,7 +157,7 @@ curl -X POST http://localhost/api/zquery \
 ### cURL (GET)
 
 ```bash
-curl "http://localhost/api/zquery?node_type=article&posts_per_page=10&paged=1"
+curl "http://localhost/api/zquery?node_type=article&nodes_per_page=10&paged=1"
 ```
 
 ### JavaScript (Fetch)
@@ -168,7 +168,7 @@ fetch('/api/zquery', {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
         node_type: 'article',
-        posts_per_page: 10,
+        nodes_per_page: 10,
         paged: 1,
     }),
 })
@@ -181,7 +181,7 @@ fetch('/api/zquery', {
 ```javascript
 const params = new URLSearchParams({
     node_type: 'article',
-    posts_per_page: 10,
+    nodes_per_page: 10,
     paged: 1,
 });
 
@@ -218,5 +218,5 @@ fetch('/api/zquery', {
 ## 安全限制
 
 - `node_type` 仅允许以下值：`article`, `product`, `page`, `faq`, `catalog`
-- `posts_per_page` 最大值为 100
+- `nodes_per_page` 最大值为 100（旧参数名 `posts_per_page` 仍兼容）
 - 仅返回 `status = 'publish'` 的节点（除非显式指定）

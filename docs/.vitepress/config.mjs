@@ -54,6 +54,7 @@ export default defineConfig({
             { text: 'Hooks 钩子', link: '/guide/hooks' },
             { text: 'CLI 命令', link: '/guide/cli-commands' },
             { text: '插件开发', link: '/guide/plugins' },
+            { text: '存储层（OSS/COS/R2）', link: '/guide/storage' },
             { text: '部署', link: '/guide/deployment' },
           ]
         },

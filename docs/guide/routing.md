@@ -118,10 +118,10 @@ API 请求示例：
 # POST 方式
 curl -X POST http://localhost/api/zquery \
   -H "Content-Type: application/json" \
-  -d '{"node_type":"article","posts_per_page":10,"paged":1}'
+  -d '{"node_type":"article","nodes_per_page":10,"paged":1}'
 
 # GET 方式
-curl "http://localhost/api/zquery?node_type=article&posts_per_page=10&paged=1"
+curl "http://localhost/api/zquery?node_type=article&nodes_per_page=10&paged=1"
 ```
 
 ## 中间件

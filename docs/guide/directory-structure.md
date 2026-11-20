@@ -2,115 +2,194 @@
 
 ## 完整目录结构
 
-```
+```text
 zapcms/
-├── index.php                    # 应用入口文件
-├── apache.htaccess              # Apache URL 重写规则
-├── composer.json                # Composer 依赖配置
+├── index.php                    # 应用入口（前台唯一入口）
+├── console                      # CLI 入口：php console <command>
+├── .htaccess                    # Apache URL 重写规则
+├── composer.json                # Composer 依赖（框架以 path repository 引入）
+├── composer.lock
+├── package.json                 # 后台前端构建依赖
+├── vite.config.js
 ├── Dockerfile                   # Docker 部署文件
-├── README.md                    # 项目说明
-├── CHANGELOG.md                 # 更新日志
-├── LICENSE                      # 许可证
+├── phpstan.neon                 # 静态分析配置
+├── phpstan-baseline.neon
+├── README.md / CHANGELOG.md / LICENSE
 │
-├── app/                         # 应用目录
-│   ├── Startup.php              # 应用启动引导
-│   ├── PageState.php            # 页面状态管理
+├── app/                         # 应用代码（PSR-4: app\ → app/）
+│   ├── bootstrap.php            # 启动引导：常量、环境、错误处理
+│   ├── Startup.php              # 路由注册与请求分发
+│   ├── BaseController.php       # 前台控制器基类
+│   ├── PageState.php            # 页面状态（主题开发常用）
 │   ├── ZQuery.php               # 节点查询构建器
+│   ├── controllers/             # 前台控制器
+│   │   ├── IndexController.php
+│   │   ├── NodeController.php       # 详情页
+│   │   ├── CatalogController.php    # 栏目列表页
+│   │   ├── SearchController.php
+│   │   ├── SitemapController.php
+│   │   ├── ZqueryController.php     # /api/zquery
+│   │   └── api/                     # REST API（如 NodeApiController）
 │   │
-│   ├── config/                  # 配置文件
-│   │   ├── app.php              # 应用配置
-│   │   └── database.php         # 数据库配置
-│   │
-│   ├── controllers/             # 控制器
-│   │   ├── NodeController.php   # 节点控制器（文章/产品/页面）
-│   │   ├── CatalogController.php# 栏目控制器
-│   │   ├── SearchController.php # 搜索控制器
-│   │   └── ZqueryController.php # REST API 控制器
-│   │
-│   ├── models/                  # 数据模型（可选）
-│   │
-│   └── helpers/                 # 辅助函数
+│   └── zapcms/                  # CMS 核心（PSR-4: zapcms\ → app/zapcms/）
+│       ├── functions.php        # 全局辅助函数（composer files 自动加载）
+│       ├── Bootstrap.php
+│       ├── Hook.php             # 钩子机制
+│       ├── auth/                # 登录、RBAC 权限
+│       ├── commands/            # CLI 命令（install、migrate、UpdateBaseData 等）
+│       ├── controllers/         # 后台控制器（node、link、menu、upload…）
+│       ├── database/            # 数据库引导
+│       ├── extensions/          # 扩展
+│       ├── helpers/             # 辅助类（ThumbHelper、UrlHelper 等）
+│       ├── languages/           # 语言包
+│       ├── migrations/          # 数据表迁移
+│       ├── models/              # 模型（Node、MenuItem…）
+│       ├── node/                # 节点类型实现（article/product/page/faq…）
+│       ├── services/            # 服务层（storage、queue、tag、catalog…）
+│       ├── support/             # CreateTables / CreateBaseData 等
+│       ├── traits/
+│       ├── views/               # 后台视图模板
+│       └── widgets/
 │
-├── assets/                      # 前端静态资源
-│   ├── css/                     # 样式文件
-│   ├── js/                      # JavaScript 文件
-│   └── svg/                     # SVG 图标
+├── config/                      # 配置目录（config_path()）
+│   ├── config.php               # 应用配置（app_key、时区等）
+│   ├── database.php             # 数据库连接
+│   ├── route.php                # 路由规则
+│   ├── storage.php              # 本地 / OSS / COS / R2 存储
+│   ├── log.php
+│   ├── module.php
+│   ├── twig.php
+│   ├── ai.php
+│   └── *.sample.php             # 示例配置
+│
+├── install/                     # 安装向导
+│   ├── index.php
+│   ├── check.php / database.php / done.php
+│   ├── layout.php
+│   └── views/
+│
+├── mods/                        # 插件目录（mods\ 命名空间）
+│   ├── .plugin-template/        # 插件模板
+│   └── .example-takeover/       # Takeover（接管路由）示例
+│
+├── resources/                   # 后台前端源码
+│   ├── admin/
+│   ├── js/
+│   ├── scss/
+│   └── vendor/
+│
+├── assets/                      # 后台公共静态资源（构建产物/第三方库）
+│   ├── admin/
+│   ├── jquery/  jqueryvalidation/
+│   ├── fontawesome/  datetimepicker/
+│   ├── images/  plugins/
+│   └── art-template.min.js  sweetalert2.all.min.js
 │
 ├── themes/                      # 主题目录
-│   └── basic/                   # 默认主题
-│       ├── theme.json           # 主题配置
-│       ├── assets/              # 主题静态资源
-│       ├── layouts/             # 布局文件
-│       │   └── main.php         # 主布局
-│       ├── partials/            # 部分视图
-│       │   ├── _header.php      # 头部
-│       │   └── _footer.php      # 底部
-│       ├── article.php          # 文章详情页
-│       ├── product.php          # 产品详情页
-│       ├── page.php             # 单页面
-│       ├── catalog.php          # 栏目列表页
-│       ├── search.php           # 搜索结果页
-│       └── node.php             # 通用节点页
+│   ├── basic/                   # 默认 PHP 主题
+│   │   ├── theme.json
+│   │   ├── layout/default.php   # 主布局
+│   │   ├── partials/            # _navbar / _footer / _sidebar / _pagination 等
+│   │   ├── index.php            # 首页
+│   │   ├── article.php  article_list.php
+│   │   ├── product.php  product_list.php
+│   │   ├── page.php  catalog.php  search.php  node.php  404.php
+│   │   ├── image.php  video.php  download.php  faq.php ...
+│   │   ├── functions.php        # 主题函数
+│   │   └── css/ js/ img/ fonts/ languages/ admin/
+│   │
+│   └── zap2026/                 # Twig 主题
+│       ├── theme.json
+│       ├── layout/
+│       ├── partials/
+│       ├── index.twig  article.twig  article_list.twig ...
+│       └── css/ js/ img/ fonts/
 │
-└── vendor/                      # Composer 第三方包
-    └── zapj/
-        └── zap-php-framework/   # ZAP PHP 框架核心
-            └── src/
-                ├── db/          # 数据库层
-                │   ├── Query.php        # 查询构建器
-                │   ├── Model.php        # 基础模型
-                │   └── ...
-                ├── http/        # HTTP 层
-                │   ├── Router.php       # 路由器
-                │   ├── Request.php      # 请求对象
-                │   ├── Response.php     # 响应对象
-                │   └── Controller.php   # 基础控制器
-                ├── view/        # 视图引擎
-                │   └── View.php
-                ├── cache/       # 缓存系统
-                └── helpers/     # 辅助工具
+├── storage/                     # 上传文件（storage_key()/storage_url()）
+│   ├── images/
+│   └── thumbs/                  # 本地缩略图缓存
+│
+├── var/                         # 运行时目录（可写）
+│   ├── cache/                   # 缓存
+│   ├── data/                    # SQLite 数据库（var/data/zapcms.db）
+│   ├── logs/                    # 日志
+│   ├── tmp/                     # 临时文件
+│   ├── backup/ backups/         # 备份
+│   └── install.lock             # 安装锁
+│
+├── vendor/                      # Composer 依赖
+│   └── zapsh/zap-php-framework/ # ZAP PHP 框架核心（path repository）
+│       └── src/
+│           ├── db/              # 数据库与查询构建器
+│           ├── http/            # Router / Request / Response / Controller
+│           ├── view/            # 视图引擎
+│           ├── cache/           # 缓存
+│           ├── console/         # CLI 内核
+│           ├── validator/       # 验证器
+│           ├── facades/         # 门面（DB、Cache…）
+│           ├── helpers/         # 辅助工具
+│           └── ...              # crypto / debug / exception / image / log / util 等
+│
+└── node_modules/                # 前端依赖（仅本地开发）
 ```
 
 ## 关键文件说明
 
 ### `index.php`
 
-应用入口文件，所有 HTTP 请求都通过此文件进入系统。
+前台统一入口，所有 HTTP 请求经 `.htaccess`（或 Nginx `try_files`）重写到该文件，由它加载 `app/bootstrap.php` 并把请求交给 `app\Startup`。
+
+### `console`
+
+CLI 入口，例如：
+
+```bash
+php console list                 # 列出可用命令
+php console zapcms:Install       # 安装
+php console zapcms:UpdateBaseData -e
+```
+
+### `app/bootstrap.php`
+
+应用引导：定义 `APP_ROOT`、`IS_AJAX`、`ZAP_CMS_VERSION` 等运行时常量，注册自动加载与错误处理，初始化配置。
 
 ### `app/Startup.php`
 
-应用启动引导类，负责：
-- 自动加载配置
-- 解析 URL 路由
-- 处理请求分发
-- 错误与异常处理
+注册路由并分发请求（前台控制器命名空间 `\app\controllers`），处理 404 / 视图不存在等异常。
 
 ### `app/PageState.php`
 
-页面状态管理类，是主题开发中最常用的类之一。它提供了：
+页面状态管理类，主题开发中最常用：
 
-- 当前页面节点信息 (`$node`, `$nodeId`)
-- 面包屑导航路径 (`$catalogPaths`)
-- 侧边栏菜单 (`$subCatalogList`)
-- 当前栏目信息 (`$catalog`)
-- SEO 相关数据 (`$title`, `$keywords`, `$description`)
+- 当前页面节点 (`$node`, `$nodeId`)
+- 面包屑路径 (`$catalogPaths`)
+- 侧边栏栏目 (`$subCatalogList`)
+- 当前栏目 (`$catalog`)
+- SEO 数据 (`$title`, `$keywords`, `$description`)
 
 ### `app/ZQuery.php`
 
-节点查询构建器，是进行数据库查询的推荐方式。支持：
+节点查询构建器，推荐的数据查询方式，支持：
 
-- 按内容类型筛选 (`node_type`)
-- 按栏目筛选 (`catalog_id`)
+- 内容类型 (`node_type`)
+- 栏目筛选 (`catalog_id` / `catalog_id__in`)
 - 元数据查询 (`meta_query`)
 - 搜索 (`s`)
 - 排序 (`orderby`)
-- 分页 (`posts_per_page`, `paged`)
+- 分页 (`nodes_per_page`, `paged`)
 
-### `vendor/zapj/zap-php-framework/`
+### `app/zapcms/`
 
-ZAP PHP 框架核心，提供：
-- 数据库查询构建器 (`db/Query.php`)
-- 路由器 (`http/Router.php`)
-- 请求/响应处理
-- 视图模板引擎
-- 缓存系统
+CMS 核心代码，后台控制器、服务层、节点类型、迁移与视图都在这里；后台入口与权限相关逻辑见 `auth/`、`controllers/`。
+
+### `config/`
+
+站点配置目录，修改数据库、存储、日志等都在这里；`*.sample.php` 为示例，实际使用去掉 `.sample` 的文件。
+
+### `themes/`
+
+主题目录，`basic` 为默认 PHP 主题，`zap2026` 为 Twig 主题。主题内的 `theme.json` 定义名称、版本、可选列表样式等。
+
+### `vendor/zapsh/zap-php-framework/`
+
+框架核心（通过 composer path repository 指向同级 `../zap-php-framework` 目录），提供查询构建器、路由、请求响应、视图、缓存、验证器等基础能力。

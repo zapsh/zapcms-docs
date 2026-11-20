@@ -11,6 +11,7 @@
 - [系统架构](./architecture.md)
 - [目录结构](./directory-structure.md)
 - [路由系统](./routing.md)
+- [存储层（OSS/COS/R2）](./storage.md)
 
 ### API 参考
 面向开发者的 API 参考文档，包含核心类和方法的详细说明。

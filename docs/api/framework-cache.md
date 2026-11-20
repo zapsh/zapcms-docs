@@ -89,7 +89,7 @@ Cache::tags(['articles'])->flush();
 $articles = Cache::remember('home_articles', 1800, function() {
     $query = new ZQuery([
         'node_type'      => 'article',
-        'posts_per_page' => 10,
+        'nodes_per_page' => 10,
     ]);
     return $query->nodes;
 });

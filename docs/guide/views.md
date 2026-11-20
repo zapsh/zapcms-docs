@@ -91,7 +91,7 @@ use app\ZQuery;
 
 $query = new ZQuery([
     'node_type'      => 'article',
-    'posts_per_page' => 10,
+    'nodes_per_page' => 10,
 ]);
 ?>
 
