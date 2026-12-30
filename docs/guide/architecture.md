@@ -103,14 +103,25 @@ class MyController extends Controller
 
 ### 5. 视图系统
 
-视图使用原生 PHP 模板，位于 `themes/{主题名}/` 目录。支持布局（Layout）和部分（Partial）复用。
+视图位于 `themes/{主题名}/` 目录，同时支持原生 PHP 与 Twig 模板（`basic` 为 PHP，`zap2026` 为 Twig），支持布局（Layout）与部分视图（Partial）复用。
 
 ```php
-// 使用布局
-<?php $this->layout('layouts/main'); ?>
+// PHP 主题：声明布局与区块
+$this->extend('layout/default');
+$this->beginBlock('content');
+// ...
+$this->endBlock();
 
-// 包含部分视图
-<?php $this->insert('partials/header'); ?>
+// 引入部分视图
+echo $this->partial('partials/_navbar');
+```
+
+```twig
+{# Twig 主题：继承布局与引入部分视图 #}
+{% extends 'layout/default.twig' %}
+{% block content %}
+    {% include 'partials/_breadcrumb.twig' %}
+{% endblock %}
 ```
 
 ### 6. 数据层

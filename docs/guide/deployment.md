@@ -6,7 +6,7 @@
 
 ```bash
 # 服务器要求
-- PHP >= 8.0
+- PHP >= 8.2
 - MySQL >= 5.7
 - Apache 2.4+ / Nginx 1.18+
 - Composer
@@ -89,7 +89,7 @@ server {
     }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.0-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
         fastcgi_index index.php;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         include fastcgi_params;

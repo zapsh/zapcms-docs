@@ -116,12 +116,14 @@ $id = $query->get_the_ID();
 
 ## 缩略图标签
 
-### get_the_thumbnail() / the_thumbnail()
+### get_the_thumbnail($width = 300, $height = 200) / the_thumbnail($width = 300, $height = 200, $alt = '', $class = 'img-responsive')
 
-获取/输出封面图 URL。
+获取/输出封面缩略图 URL 或完整 `<img>` 标签（尺寸参数可选）。
 
 ```php
-<img src="<?php $query->the_thumbnail(); ?>" alt="<?php $query->get_the_title(); ?>">
+<img src="<?= $query->get_the_thumbnail(300, 200) ?>" alt="<?= e($query->get_the_title()) ?>">
+<!-- 或直接输出带 alt/class 的 img 标签 -->
+<?php $query->the_thumbnail(300, 200, $query->get_the_title()); ?>
 ```
 
 ### has_thumbnail()
@@ -130,7 +132,7 @@ $id = $query->get_the_ID();
 
 ```php
 <?php if ($query->has_thumbnail()): ?>
-    <img src="<?php $query->the_thumbnail(); ?>" alt="">
+    <?php $query->the_thumbnail(); ?>
 <?php endif; ?>
 ```
 
@@ -176,26 +178,26 @@ foreach ($allMeta as $key => $value) {
 
 ## 栏目标签
 
-### get_the_catalogs() / the_catalogs()
+### get_the_catalogs() / the_catalogs($sep = ', ')
 
 获取/输出节点所属栏目列表。
 
 ```php
 <?php foreach ($query->get_the_catalogs() as $catalog): ?>
     <a href="<?= site_url("/{$catalog['slug']}") ?>">
-        <?= $catalog['title'] ?>
+        <?= e($catalog['title']) ?>
     </a>
 <?php endforeach; ?>
 ```
 
 ## 标签/关键词
 
-### get_the_tags() / the_tags($separator = ', ')
+### get_the_tags() / the_tags($before = '', $sep = ', ', $after = '')
 
 获取/输出节点标签（来自 keywords 字段）。
 
 ```php
-<span>标签: <?php $query->the_tags(', '); ?></span>
+<span>标签: <?php $query->the_tags('', ', '); ?></span>
 
 <!-- 或获取数组 -->
 <?php $tags = $query->get_the_tags(); ?>
@@ -232,3 +234,26 @@ foreach ($allMeta as $key => $value) {
 ### get_hits()
 
 获取点击量。
+
+## 分页与结果统计
+
+| 方法 | 说明 |
+| --- | --- |
+| `get_nodes()` | 返回当前页节点数组 |
+| `found_nodes()` | 返回符合条件的节点总数 |
+| `max_num_pages()` | 返回总页数 |
+| `current_page()` | 返回当前页码 |
+| `has_next_page()` / `has_prev_page()` | 是否存在下一页 / 上一页 |
+| `pagination($options = [])` | 生成分页 HTML |
+
+```php
+<?php if ($query->have_nodes()): ?>
+    <?php while ($query->have_nodes()): $query->the_node(); ?>
+        <h2><?php $query->the_title(); ?></h2>
+    <?php endwhile; ?>
+    <?= $query->pagination() ?>
+<?php endif; ?>
+```
+
+> 上述循环方法适用于 PHP 主题或自定义 PHP 视图。Twig 主题（如 `zap2026`）由控制器直接传入 `nodes` / `page` 等变量，配合 `node_url(node)`、`thumb(src, w, h)`、`breadcrumb()`、`nav_menu()`、`apply_filters()` 等 Twig 函数渲染，详见 [视图系统](./views.md) 与 [主题系统](./theme-system.md)。
+

@@ -235,39 +235,45 @@ return [
 
 ```php
 return [
-    'csrf_mode' => 'enforce',   // enforce（403 拒绝）| log（仅记日志）
-    'csrf_exempt' => [],        // 豁免路由：controller@method
-    'allowed_update_hosts' => [], // 允许下载更新包的主机白名单
+    'csrf_mode' => 'enforce',          // enforce（403 拒绝）| log（仅记日志）
+    'csrf_exempt' => [],               // 豁免路由：controller@method
+    'allowed_update_hosts' => [],      // 允许下载更新包的主机白名单
+    'allowed_market_hosts' => [],      // 插件/主题市场下载源主机白名单
+    'update_insecure_fallback' => false, // SSL 校验失败时是否允许降级重试（默认关闭）
 ];
 ```
 
-- 生产环境请保持 `csrf_mode = enforce`；
-- `allowed_update_hosts` 默认只允许官方镜像，更新源改为自建镜像时必须显式加入。
+- 生产环境请保持 `csrf_mode = enforce` 与 `update_insecure_fallback = false`；
+- `allowed_update_hosts` 默认只允许官方镜像，更新源改为自建镜像时必须显式加入；
+- 自建包管理市场及其对象存储域名需加入 `allowed_market_hosts`。
 
 ## 主题配置 `theme.json`
 
-每个主题根目录下的 `theme.json`：
+每个主题根目录下的 `theme.json`（内置 `basic` 1.4.0、`zap2026` 1.1.0）：
 
 ```json
 {
-    "name": "basic",
-    "label": "默认主题",
-    "version": "1.3.0",
-    "description": "内置默认主题",
+    "name": "zap2026",
+    "label": "Zap2026 主题",
+    "version": "1.1.0",
+    "description": "基于 Twig 的现代化企业官网主题",
     "author": "ZAP CMS",
     "options": {
-        "basic_home.slide": "",
-        "basic_home.service_title": "服务项目"
+        "zap2026_home.slide": "",
+        "zap2026_home.service_enabled": "1",
+        "zap2026_home.service_title": "服务项目",
+        "zap2026_home.product_limit": "4",
+        "zap2026_home.news_orderby": "new"
     },
     "widget_areas": { "sidebar": "侧边栏" },
     "screenshot": "screenshot.png"
 }
 ```
 
-- `name` 对应 `themes/` 下的目录名；
-- `options` 是主题可配置项，安装/启用主题时写入 options 表，可在后台主题设置中修改；
-- `widget_areas` 声明侧边栏等小工具区域；
-- 站点实际启用的主题保存在 options `website.theme`（后台切换），前台请求时 `Startup` 会把它写入 `config('config.theme')`；后台请求该值为 `false`，辅助函数会回落到 `option('website.theme')`。
+- `name` 对应 `themes/` 下的目录名；`label` / `title` 为后台显示名；
+- `options` 是主题默认可配置项，**键名统一以主题名为前缀**（如 `basic_home.*`、`zap2026_home.*`）。启用主题时 `Theme::saveThemeOptions()` 将其与可选的 `defaults.php`（PHP 数组，优先级更高）合并写入 options 表，并把归属键列表保存为 `{theme}.option_keys`，可在后台「外观 → 主题设置」中修改；
+- `widget_areas` 声明侧边栏等小工具区域，`screenshot` 为主题预览图；
+- 站点实际启用的主题保存在 options `website.theme`（后台切换），前台请求时 `Startup` 会把它写入 `config('config.theme')`；后台请求该值为 `false`，辅助函数会回落到 `option('website.theme')`。详见 [主题系统](./theme-system.md)。
 
 ## 全局常量
 

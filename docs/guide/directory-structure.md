@@ -87,23 +87,27 @@ zapcms/
 │
 ├── themes/                      # 主题目录
 │   ├── basic/                   # 默认 PHP 主题
-│   │   ├── theme.json
+│   │   ├── theme.json  defaults.php  screenshot.png
+│   │   ├── functions.php        # 前台主题函数与 Hook 注册
+│   │   ├── admin/               # settings.php（主题设置页）/ functions.php（后台助手）
 │   │   ├── layout/default.php   # 主布局
 │   │   ├── partials/            # _navbar / _footer / _sidebar / _pagination 等
 │   │   ├── index.php            # 首页
 │   │   ├── article.php  article_list.php
 │   │   ├── product.php  product_list.php
 │   │   ├── page.php  catalog.php  search.php  node.php  404.php
-│   │   ├── image.php  video.php  download.php  faq.php ...
-│   │   ├── functions.php        # 主题函数
-│   │   └── css/ js/ img/ fonts/ languages/ admin/
+│   │   ├── image.php  video.php  download.php  download_list.php  faq.php ...
+│   │   └── css/ js/ img/ fonts/
 │   │
 │   └── zap2026/                 # Twig 主题
-│       ├── theme.json
-│       ├── layout/
-│       ├── partials/
-│       ├── index.twig  article.twig  article_list.twig ...
-│       └── css/ js/ img/ fonts/
+│       ├── theme.json  defaults.php  screenshot.png
+│       ├── functions.php  admin/     # 前台数据过滤器 / 后台四标签设置页
+│       ├── layout/default.twig
+│       ├── partials/            # _navbar / _footer / _sidebar / _item_card / _page_detail 等
+│       ├── index.twig  catalog.twig  article.twig  article_list.twig
+│       ├── product.twig  product_list.twig  download.twig  download_list.twig
+│       ├── faq.twig  faq-page.twig  page.twig  node.twig  search.twig  404.twig
+│       └── css/ js/ img/ fonts/  # css/zap2026.css 为内页统一视觉样式
 │
 ├── storage/                     # 上传文件（storage_key()/storage_url()）
 │   ├── images/
@@ -188,7 +192,7 @@ CMS 核心代码，后台控制器、服务层、节点类型、迁移与视图�
 
 ### `themes/`
 
-主题目录，`basic` 为默认 PHP 主题，`zap2026` 为 Twig 主题。主题内的 `theme.json` 定义名称、版本、可选列表样式等。
+主题目录，`basic` 为默认 PHP 主题，`zap2026` 为 Twig 主题。`theme.json` 与 `defaults.php` 定义主题元信息、默认选项与小工具区域，`functions.php` / `admin/settings.php` 分别提供前台数据钩子与后台主题设置页，详见 [主题系统](./theme-system.md)。
 
 ### `vendor/zapsh/zap-php-framework/`
 

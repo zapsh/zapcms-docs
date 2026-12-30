@@ -28,23 +28,48 @@ $state = pageState();
 | `$catalog` | `array` | 当前栏目数据 |
 | `$catalogPaths` | `array` | 面包屑导航路径 |
 | `$subCatalogList` | `array` | 子栏目列表 |
-| `$title` | `string` | 页面标题 |
-| `$description` | `string` | 页面描述 |
-| `$keywords` | `string` | 页面关键词 |
+| `$title` | `string` | 页面标题（兼容别名，推荐使用 `pageTitle`） |
+| `$description` | `string` | 页面描述（兼容别名） |
+| `$keywords` | `string` | 页面关键词（兼容别名） |
+| `$pageTitle` | `string` | 页面 `<title>`（布局未设置时自动补全） |
+| `$pageKeywords` | `string` | 页面关键词 |
+| `$pageDescription` | `string` | 页面描述 |
+| `$is404` / `$isSearch` | `bool` | 404 / 搜索结果页标记 |
+
+`PageState` 实现 `ArrayAccess`，属性可通过 `$state->node` 或 `$state['node']` 访问。
 
 ## 方法
 
-### `getCatalog(): void`
+### `getCatalog($key = null)`
 
 解析当前请求，获取对应的栏目信息。
 
-设置 `$this->catalog` 属性。
+### `getNavMenu(int|string $key = 'top'): array`
+
+获取指定位置菜单树（含 `active` 高亮标记），对应模板助手 `nav_menu($key)`。
+
+### `getSidebarMenu(string $position = 'left'): array` / `getCatalogSidebarMenu(): array`
+
+获取侧栏菜单树与栏目侧边栏数据。
 
 ### `getSearchSidebarMenu(): array`
 
 获取搜索页的侧边栏菜单。
 
-**返回：** 栏目列表数组。
+### `themeSetting(string $key, $default = null)`
+
+读取当前主题设置项；`hasThemeSetting(string $key): bool` 判断是否存在。
+
+### 其它方法
+
+| 方法 | 说明 |
+| --- | --- |
+| `nodeUrl(array $node): string` | 生成节点 URL |
+| `setPageTitle(string $title): void` | 设置页面标题 |
+| `printMeta(): string` / `printAlternateLinks(): string` | SEO meta / 多语言链接 |
+| `hasSubCatalogs()` / `firstSubCatalog()` / `getLatestNews($limit = 4)` | 栏目与最新文章辅助 |
+
+模板中还可直接使用惰性助手 `breadcrumb()`、`breadcrumb_items()`、`category_nav()`、`catalog_path()`、`nav_menu()`、`widget()`，详见 [PageState 页面状态](../guide/page-state.md)。
 
 ## 使用示例
 

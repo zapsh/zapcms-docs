@@ -1,44 +1,78 @@
 # CLI 命令
 
-ZAP CMS 提供命令行工具用于常见管理任务。
-
-## 使用方式
+ZAP CMS 通过项目根目录的 `console` 入口提供命令行工具：
 
 ```bash
-php cli.php <command>
+php console list                  # 列出全部可用命令
+php console zapcms:Migrate -h     # 查看某个命令的帮助与参数
 ```
+
+命令类位于 `app/zapcms/commands/`（前缀 `zapcms:`）与 `app/commands/`（前缀 `app:`）。
 
 ## 可用命令
 
-### 缓存管理
+| 命令 | 说明 |
+| --- | --- |
+| `zapcms:Install` | 命令行安装（创建配置与数据表、管理员） |
+| `zapcms:Migrate` | 执行/查看/回滚数据库迁移 |
+| `zapcms:CreateSchema` | 根据 `CreateTables.php` 创建表结构 |
+| `zapcms:DropTable` | 删除数据表（慎用） |
+| `zapcms:UpdateBaseData` | 更新/重建/导出基础数据 |
+| `zapcms:ResetPassword` | 重置后台管理员密码 |
+| `zapcms:IssueApiToken` | 为后台管理员签发/吊销 API Bearer Token |
+| `zapcms:QueueWorker` | 运行队列 Worker |
+| `zapcms:SyncModuleRoutes` | 根据已启用模块的 `mod.json` 重新生成 `config/module.php` |
+| `zapcms:MakePublic` | 创建 `public/` 目录与资源软链接（public 部署模式） |
+
+## 常用示例
+
+### 安装
 
 ```bash
-# 清除视图缓存
-php cli.php cache:clear
-
-# 清除路由缓存
-php cli.php route:clear
-
-# 清除所有缓存
-php cli.php cache:clear-all
+php console zapcms:Install -t sqlite
+php console zapcms:Install --db-type=mysql --db-name=zap_cms --db-user=root \
+    --admin-password=your_password --admin-email=admin@example.com
 ```
 
-### 主题管理
+`-t/--db-type` 支持 `mysql|sqlite`，`-k/--app-key` 可指定 64 位 hex 密钥（留空自动生成）。
+
+### 数据库迁移
 
 ```bash
-# 列出所有主题
-php cli.php theme:list
-
-# 激活主题
-php cli.php theme:activate my-theme
+php console zapcms:Migrate          # 执行未运行的迁移
+php console zapcms:Migrate -s       # 查看迁移状态
+php console zapcms:Migrate -m       # 将当前所有迁移标记为已执行（安装后使用）
+php console zapcms:Migrate -r       # 回滚最后一批迁移（--batch=N 指定批次）
 ```
 
-### 数据库
+### 基础数据
 
 ```bash
-# 运行数据库迁移
-php cli.php migrate
+php console zapcms:UpdateBaseData -f          # 强制更新系统配置
+php console zapcms:UpdateBaseData -f -d       # 同时重建演示内容
+php console zapcms:UpdateBaseData -e          # 导出全部表为 CreateTables.php + CreateBaseData.php
+```
 
-# 数据库回滚
-php cli.php migrate:rollback
+### 管理员与 API Token
+
+```bash
+php console zapcms:ResetPassword -l                       # 列出管理员
+php console zapcms:ResetPassword -u admin -p new_password # 按用户名重置密码
+php console zapcms:IssueApiToken                          # 交互式签发/吊销 Token
+```
+
+### 队列 Worker
+
+```bash
+php console zapcms:QueueWorker --queue=default --tries=3 --timeout=60
+php console zapcms:QueueWorker --once                      # 仅处理一条后退出
+```
+
+生产环境建议使用 supervisor 常驻守护，可通过 `--stop-after`、`--max-jobs` 控制长运行周期。
+
+### 模块路由与 public 部署
+
+```bash
+php console zapcms:SyncModuleRoutes
+php console zapcms:MakePublic --htaccess
 ```

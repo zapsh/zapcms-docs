@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "ZAP CMS"
   text: "快速、现代化的 PHP 企业建站系统"
-  tagline: "基于 PHP 8.0+ 开发，高性能企业建站解决方案"
+  tagline: "基于 PHP 8.2+ 开发，高性能企业建站解决方案"
   actions:
     - theme: brand
       text: 快速上手
@@ -15,9 +15,9 @@ hero:
 
 features:
   - title: 高性能
-    details: 基于 PHP 8.0+ 开发，采用轻量级框架，性能出色。内置缓存系统，页面响应速度快。
+    details: 基于 PHP 8.2+ 开发，采用轻量级框架，性能出色。内置缓存系统，页面响应速度快。
   - title: 灵活的主题系统
-    details: 支持自定义主题，模板标签丰富。兼容 Bootstrap / Tailwind CSS 等前端框架。
+    details: 同时支持原生 PHP 与 Twig 主题，内置 basic / zap2026 两套主题与可视化主题设置；支持栏目列表样式、小工具区域与 Hook 扩展。
   - title: 强大的查询构建器
     details: ZQuery 提供类似 WordPress 的查询语法，支持元数据查询、多条件筛选、分页排序。
   - title: REST API

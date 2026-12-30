@@ -11,6 +11,11 @@
 - [系统架构](./architecture.md)
 - [目录结构](./directory-structure.md)
 - [路由系统](./routing.md)
+- [视图系统](./views.md)
+- [主题系统](./theme-system.md)
+- [Hooks 钩子](./hooks.md)
+- [PageState 页面状态](./page-state.md)
+- [模板标签](./template-tags.md)
 - [存储层（OSS/COS/R2）](./storage.md)
 
 ### API 参考
@@ -21,9 +26,9 @@
 
 ## 系统要求
 
-- PHP >= 8.0
-- MySQL >= 5.7 / MariaDB >= 10.3
-- Composer
+- PHP >= 8.2（需 `pdo`、`json`、`gd` 扩展）
+- MySQL >= 5.7 / MariaDB >= 10.3，或 SQLite
+- Composer（含 `twig/twig`）
 - Apache / Nginx
 
 ## 相关链接

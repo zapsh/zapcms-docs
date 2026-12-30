@@ -4,8 +4,8 @@
 
 ### 环境要求
 
-- PHP >= 8.0
-- MySQL >= 5.7 或 MariaDB >= 10.3
+- PHP >= 8.2（需 `pdo`、`json`、`gd` 扩展）
+- MySQL >= 5.7 / MariaDB >= 10.3，或 SQLite
 - Composer
 - Apache（推荐）或 Nginx
 
@@ -133,10 +133,14 @@ class PageController extends Controller
 创建对应的视图文件 `themes/basic/about.php`：
 
 ```php
-<?php $this->layout('layouts/main'); ?>
-
-<h1><?= $title ?></h1>
+<?php
+defined('IN_ZAPCMS') or die('No permission to access');
+$this->extend('layout/default');
+$this->beginBlock('content');
+?>
+<h1><?= e($title) ?></h1>
 <p><?= $content ?></p>
+<?php $this->endBlock(); ?>
 ```
 
 访问 `/page/about` 即可看到页面。
