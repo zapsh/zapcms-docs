@@ -18,7 +18,7 @@ ZAP CMS 采用经典的 MVC 架构，基于自研轻量级 PHP 框架构建。
                   ▼
 ┌─────────────────────────────────────────┐
 │           app\Startup                    │
-│     (应用启动 / 路由解析 / 中间件)         │
+│     (应用启动 / 路由解析 / 分发)           │
 └─────────────────┬───────────────────────┘
                   │
                   ▼
@@ -50,11 +50,10 @@ ZAP CMS 采用经典的 MVC 架构，基于自研轻量级 PHP 框架构建。
 ### 2. 应用启动 (`Startup.php`)
 
 `app\Startup` 负责：
-- 加载配置
-- 解析 URL 路由
-- 执行中间件
-- 分发请求到对应控制器
-- 错误处理
+- 加载站点选项、主题与模块引导脚本
+- 解析 URL 路径与固定链接
+- 将请求分发到对应控制器（内容为 `zap_node` 统一 slug 解析，无传统中间件管道）
+- 统一处理 404 与异常
 
 ### 3. 路由系统
 
@@ -62,15 +61,19 @@ ZAP CMS 的路由基于 URL 路径自动映射：
 
 | URL | 控制器 | 方法 |
 |-----|--------|------|
-| `/` | 默认控制器 | `index()` |
-| `/article/hello-world` | NodeController | `_invoke()` → `index()` |
-| `/catalog/products` | CatalogController | `_invoke()` → `index()` |
+| `/` | IndexController | `index()` |
+| `/demo-news-09.html` | NodeController | `_invoke()` → `article()` |
+| `/demo-product-08.html` | NodeController | `_invoke()` → `product()` |
+| `/news.html` | CatalogController | `index()` |
 | `/search?q=xxx` | SearchController | `index()` |
 
 路由解析流程：
-1. 解析 URL 路径段
-2. 匹配节点（node）或栏目（catalog）
-3. 根据节点类型分发到对应控制器方法
+1. `Router::dispatch()` 去子目录前缀与 `.html` 后缀，剥离语言前缀；
+2. `parseUrlPath()` 依次处理模块前缀、栏目前缀与「控制器/方法」约定（命中控制器则跳过 slug 查询）；
+3. 未命中控制器时 `initRoute()` 在统一的 `zap_node` 表中按固定链接或 `slug` 查找已发布节点；
+4. `serveNode()` 对内容节点统一累加 `hits`，再按 `node_type` 分发：`category` / `tag` → `CatalogController`，其它内容 → `NodeController::{node_type}`（或专属控制器 / `RenderTakeover` 接管）。
+
+详见 [路由系统](./routing.md)。
 
 ### 4. 控制器
 
@@ -126,10 +129,10 @@ echo $this->partial('partials/_navbar');
 
 ### 6. 数据层
 
-ZAP CMS 数据存储在 `zap_node` 和 `zap_node_meta` 表中：
+ZAP CMS 采用统一分类法设计，内容与栏目/标签共用一张 `zap_node` 表：
 
-- **zap_node**: 存储节点数据（标题、内容、摘要、封面图、发布时间等）
-- **zap_node_meta**: 存储节点扩展元数据（键值对）
-- **zap_node_relation**: 存储节点与栏目的关联关系
+- **zap_node**: 以 `node_type` 区分内容（`article`/`product`/`page`/`faq`/`download` 等）与分类法项（`category`/`tag`）；分类项通过 `parent_id`/`path`/`level` 维护层级，`mime_type` 表示栏目收录的内容模型，`slug` 全局唯一；
+- **zap_node_meta**: 存储节点与栏目的扩展元数据（键值对，如 `list_style`、`price`）；
+- **zap_node_relation**: 存储内容与分类项的多对多关系（`catalog_id` 为分类项节点 id，`node_id` 为内容节点 id）。
 
-推荐使用 `ZQuery` 进行数据查询，它封装了复杂的关联查询逻辑。
+推荐使用 `ZQuery` 进行数据查询，它封装了复杂的关联查询逻辑；详细字段与索引见 [数据库](./database.md)。

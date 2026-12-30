@@ -26,6 +26,7 @@
 
 ## 系统要求
 
+- 当前版本：ZAP CMS 3.0.1（清除全部 2.x 历史迁移，仅保留 `2026_12_30_000001_zap30_baseline` 基线迁移；`CreateTables.php` / `CreateBaseData.php` 定义全新安装结构）
 - PHP >= 8.2（需 `pdo`、`json`、`gd` 扩展）
 - MySQL >= 5.7 / MariaDB >= 10.3，或 SQLite
 - Composer（含 `twig/twig`）

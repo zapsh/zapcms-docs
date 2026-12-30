@@ -49,7 +49,7 @@ $query = DB::table(['node', 'n']);
 
 ## 节点模型
 
-`zap\cms\models\Node` 继承自 `zap\db\Model`，提供了对 `zap_node` 表的便捷操作。
+`zapcms\models\Node` 继承自 `zap\db\Model`，提供了对 `zap_node` 表的便捷操作。`zap_node` 同时承载内容节点与分类法项（栏目 `node_type='category'`、标签 `node_type='tag'`），详见 [数据库指南](../guide/database.md)。
 
 ### 常量
 
@@ -61,7 +61,7 @@ $query = DB::table(['node', 'n']);
 ### 查询示例
 
 ```php
-use zap\cms\models\Node;
+use zapcms\models\Node;
 
 // 获取已发布文章
 $articles = Node::where('status', Node::STATUS_PUBLISH)
@@ -81,10 +81,10 @@ $results = Node::where('title', 'LIKE', "%keyword%")
 
 ## 节点关系模型
 
-`zap\cms\models\NodeRelation` 管理节点与栏目的关联关系。
+`zapcms\models\NodeRelation` 管理内容节点与分类项（栏目）的关联关系，联合主键为 `(catalog_id, node_id)`，其中 `catalog_id` 是分类项在 `zap_node` 中的 id。
 
 ```php
-use zap\cms\models\NodeRelation;
+use zapcms\models\NodeRelation;
 
 // 获取节点的栏目路径
 $paths = NodeRelation::where('node_id', $nodeId)

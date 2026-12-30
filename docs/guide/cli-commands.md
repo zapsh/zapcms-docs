@@ -4,7 +4,7 @@ ZAP CMS 通过项目根目录的 `console` 入口提供命令行工具：
 
 ```bash
 php console list                  # 列出全部可用命令
-php console zapcms:Migrate -h     # 查看某个命令的帮助与参数
+php console zapcms:Install -h     # 查看某个命令的帮助与参数
 ```
 
 命令类位于 `app/zapcms/commands/`（前缀 `zapcms:`）与 `app/commands/`（前缀 `app:`）。
@@ -13,8 +13,8 @@ php console zapcms:Migrate -h     # 查看某个命令的帮助与参数
 
 | 命令 | 说明 |
 | --- | --- |
-| `zapcms:Install` | 命令行安装（创建配置与数据表、管理员） |
-| `zapcms:Migrate` | 执行/查看/回滚数据库迁移 |
+| `zapcms:Install` | 命令行安装（创建配置与数据表、管理员；`-f` 重建并重装） |
+| `zapcms:Migrate` | 执行数据库迁移；`-s` 查看状态，`-m` 标记全部为已执行，`-r` 回滚最后一批（`--batch=N` 指定批次） |
 | `zapcms:CreateSchema` | 根据 `CreateTables.php` 创建表结构 |
 | `zapcms:DropTable` | 删除数据表（慎用） |
 | `zapcms:UpdateBaseData` | 更新/重建/导出基础数据 |
@@ -36,13 +36,15 @@ php console zapcms:Install --db-type=mysql --db-name=zap_cms --db-user=root \
 
 `-t/--db-type` 支持 `mysql|sqlite`，`-k/--app-key` 可指定 64 位 hex 密钥（留空自动生成）。
 
-### 数据库迁移
+### 表结构与基础数据
+
+3.0 清除了全部 2.x 历史迁移，仅保留 `2026_12_30_000001_zap30_baseline` 基线迁移。`CreateTables.php` + `CreateBaseData.php` 定义全新安装结构，并写入 3.0 基线迁移记录；存量站点升级时运行迁移补齐索引与菜单图标：
 
 ```bash
-php console zapcms:Migrate          # 执行未运行的迁移
 php console zapcms:Migrate -s       # 查看迁移状态
-php console zapcms:Migrate -m       # 将当前所有迁移标记为已执行（安装后使用）
-php console zapcms:Migrate -r       # 回滚最后一批迁移（--batch=N 指定批次）
+php console zapcms:Migrate          # 执行 3.0 基线迁移（存量站点升级）
+php console zapcms:Install -f       # 备份数据后按最新结构重建安装（会清空数据）
+php console zapcms:UpdateBaseData -f # 仅重置系统配置数据
 ```
 
 ### 基础数据

@@ -36,13 +36,14 @@ zapcms/
 │       ├── Bootstrap.php
 │       ├── Hook.php             # 钩子机制
 │       ├── auth/                # 登录、RBAC 权限
-│       ├── commands/            # CLI 命令（install、migrate、UpdateBaseData 等）
+│       ├── commands/            # CLI 命令（install、CreateSchema、UpdateBaseData 等）
 │       ├── controllers/         # 后台控制器（node、link、menu、upload…）
 │       ├── database/            # 数据库引导
 │       ├── extensions/          # 扩展
 │       ├── helpers/             # 辅助类（ThumbHelper、UrlHelper 等）
 │       ├── languages/           # 语言包
-│       ├── migrations/          # 数据表迁移
+│       ├── migrations/          # 数据库迁移（3.0 基线迁移）
+│       ├── database/            # 迁移基类 Migration / 执行器 Migrator
 │       ├── models/              # 模型（Node、MenuItem…）
 │       ├── node/                # 节点类型实现（article/product/page/faq…）
 │       ├── services/            # 服务层（storage、queue、tag、catalog…）
@@ -184,7 +185,7 @@ php console zapcms:UpdateBaseData -e
 
 ### `app/zapcms/`
 
-CMS 核心代码，后台控制器、服务层、节点类型、迁移与视图都在这里；后台入口与权限相关逻辑见 `auth/`、`controllers/`。
+CMS 核心代码，后台控制器、服务层、节点类型、建表与基础数据支撑类及视图都在这里；后台入口与权限相关逻辑见 `auth/`、`controllers/`。
 
 ### `config/`
 

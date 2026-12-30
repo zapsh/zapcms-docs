@@ -8,13 +8,23 @@ ZAP CMS 的路由和 HTTP 层 API。
 
 ### URL 解析流程
 
+前台请求由 `app\Startup::handle()` 注册路由，`Router::dispatch()` 先剥离子目录前缀与 `.html` 后缀，再交由 `Startup::dispatchFrontend()` 分发：
+
 ```
-URL → Router::dispatch()
-  ├─ 匹配节点 slug（zap_node 表）
-  ├─ 匹配栏目 slug（zap_catalog 表）
-  ├─ 匹配 控制器/方法
-  └─ 404 错误
+URL → Router::dispatch()（去子目录前缀 / .html 后缀）
+  → Startup::dispatchFrontend()
+      ├─ 模块前缀（config/module.prefixes）→ ModController
+      ├─ 栏目前缀（permalink.catalog_prefix）→ 留给 initRoute() 按 slug 解析
+      ├─ 控制器/方法约定 → {Name}Controller::{method}
+      └─ initRoute()：统一在 zap_node 中按固定链接 / slug 解析
+           ├─ 非分类法内容节点统一 hits+1
+           ├─ node_type ∈ {category, tag} → CatalogController::index()
+           ├─ 其它内容节点 → {node_type}Controller::{mime_type}
+           │    （无专属控制器时回退 NodeController::{node_type}）
+           └─ 未命中 → 路由到 NotFoundController::index()（单次渲染，HTTP 404）
 ```
+
+> 内容与分类法（栏目/标签）共用 `zap_node` 表，通过 `node_type` 区分；**不存在 `zap_catalog` 表**。栏目扩展属性在 `zap_node_meta`，内容与栏目的关联在 `zap_node_relation(catalog_id, node_id)`（其中 `catalog_id` 为分类项在 `zap_node` 中的 id）。详见 [路由系统](../guide/routing.md)。
 
 ## Controller
 
